@@ -19,7 +19,7 @@ class GameObject:
 class Player(GameObject):
     def __init__(self, model):
         super().__init__(model)
-        self.size = Vec2(30, 30)
+        self.size = Vec2(5, 5)
         self.debug_image = pg.Surface(self.size.get())
         self.debug_image.fill((0, 0, 0, 0))
         pg.draw.circle(self.debug_image, (255, 255, 255), (self.size/2).get(), self.size.x//2)
@@ -47,8 +47,8 @@ class MovingObject(GameObject):
         self.dt = final_pos.time - init_pos.time
         self.v = final_pos.pos - init_pos.pos
         self.size = Vec2(30, 30)
-        self.image = pg.Surface(self.size.get())
-        self.image.fill((255, 255, 255))
+        #self.image = pg.Surface(self.size.get())
+        #self.image.fill((255, 255, 255))
         self.debug_image = pg.Surface(self.size.get())
         self.debug_image.fill((255, 0, 255))
 

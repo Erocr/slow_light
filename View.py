@@ -48,7 +48,7 @@ class View:
         if self.model.inputHandler.holding(pg.K_SPACE):
             self.time_debug_wave = self.model.time
         if self.time_debug_wave >= 0:
-            for gameObject in self.model.gameObjects:
+            for gameObject in self.model.gameObjects[1:]:
                 self.draw_debug_wave(gameObject, self.time_debug_wave)
         self.draw_debug_center()
         pg.display.flip()
