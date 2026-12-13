@@ -1,0 +1,54 @@
+import pygame as pg
+from wave_solver import get_wave_sent_time, position
+from math_utilities import Vec2
+
+
+class View:
+    def __init__(self, model):
+        self.SCREEN_SIZE = Vec2(800, 500)
+        self.screen = pg.display.set_mode(self.SCREEN_SIZE.get(), pg.RESIZABLE)
+        self.center = Vec2(0, 0)
+        self.model = model
+        self.time_debug_wave = -1
+
+    def draw_game_object(self, gameObject):
+        if gameObject.image is not None:
+            t = get_wave_sent_time(gameObject.trajectory, self.center, self.model.time)
+            p = position(gameObject.trajectory, t)
+            if p is not None:
+                self.screen.blit(gameObject.image, (p - self.center - gameObject.size/2 + self.SCREEN_SIZE/2).get())
+        if gameObject.debug_image is not None:
+            p = position(gameObject.trajectory, self.model.time)
+            if p is not None:
+                self.screen.blit(gameObject.debug_image, (p - self.center - gameObject.size / 2 + self.SCREEN_SIZE / 2).get())
+
+    def draw_debug_wave(self, gameObject, t=0):
+        traj = gameObject.trajectory
+        for i in range(1, len(traj)):
+            if traj[i].time > t:
+                radius = self.model.time - t
+                dt = (self.model.time - traj[i-1].time)
+                v = (traj[i].pos - traj[i-1].pos) / (traj[i].time - traj[i-1].time)
+                p = traj[i-1].pos + v * dt
+                pg.draw.circle(self.screen, (255, 0, 0), (p + self.SCREEN_SIZE / 2).get(), radius, 1)
+                break
+
+    def draw_debug_center(self):
+        pg.draw.circle(self.screen, (255, 255, 255), (self.SCREEN_SIZE/2).get(), 3)
+
+    def init_update(self):
+        self.center = self.model.player.trajectory[-1].pos
+
+    def update(self):
+        self.init_update()
+
+        self.screen.fill((0, 0, 0))
+        for gameObject in self.model.gameObjects:
+            self.draw_game_object(gameObject)
+        if self.model.inputHandler.holding(pg.K_SPACE):
+            self.time_debug_wave = self.model.time
+        if self.time_debug_wave >= 0:
+            for gameObject in self.model.gameObjects:
+                self.draw_debug_wave(gameObject, self.time_debug_wave)
+        self.draw_debug_center()
+        pg.display.flip()
