@@ -1,7 +1,8 @@
-from wave_solver import TrajectoryPoint
+from wave_solver import TrajectoryPoint, simplify_trajectory
 import pygame as pg
 from math_utilities import Vec2
 from InputManager import InputHandler
+from math import log
 
 
 class GameObject:
@@ -13,7 +14,7 @@ class GameObject:
         self.model = model
 
     def update(self, inputHandler):
-        assert False, "This is an abstract class"
+        simplify_trajectory(self.trajectory, self.model.time, threshold=lambda t: 0 if t <= 0 else log(1 + 0.01 * t))
 
 
 class Player(GameObject):
@@ -26,6 +27,7 @@ class Player(GameObject):
         self.trajectory.append(TrajectoryPoint(Vec2(0, 0), model.time))
 
     def update(self, inputHandler: InputHandler):
+        super().update(inputHandler)
         next_pos = self.trajectory[-1].pos
         speed = 1
         if inputHandler.holding(pg.K_RIGHT):
@@ -47,12 +49,13 @@ class MovingObject(GameObject):
         self.dt = final_pos.time - init_pos.time
         self.v = final_pos.pos - init_pos.pos
         self.size = Vec2(30, 30)
-        #self.image = pg.Surface(self.size.get())
-        #self.image.fill((255, 255, 255))
+        self.image = pg.Surface(self.size.get())
+        self.image.fill((255, 255, 255))
         self.debug_image = pg.Surface(self.size.get())
         self.debug_image.fill((255, 0, 255))
 
     def update(self, inputHandler):
+        super().update(inputHandler)
         if self.model.time > self.trajectory[-1].time:
             t = self.trajectory[-1].time
             self.trajectory.append(TrajectoryPoint(self.trajectory[0].pos, t + self.dt))

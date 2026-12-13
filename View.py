@@ -10,10 +10,11 @@ class View:
         self.center = Vec2(0, 0)
         self.model = model
         self.time_debug_wave = -1
+        self.light_speed = 2
 
     def draw_game_object(self, gameObject):
         if gameObject.image is not None:
-            t = get_wave_sent_time(gameObject.trajectory, self.center, self.model.time)
+            t = get_wave_sent_time(gameObject.trajectory, self.center, self.model.time, light_speed=self.light_speed)
             p = position(gameObject.trajectory, t)
             if p is not None:
                 self.screen.blit(gameObject.image, (p - self.center - gameObject.size/2 + self.SCREEN_SIZE/2).get())
@@ -30,7 +31,8 @@ class View:
                 dt = (self.model.time - traj[i-1].time)
                 v = (traj[i].pos - traj[i-1].pos) / (traj[i].time - traj[i-1].time)
                 p = traj[i-1].pos + v * dt
-                pg.draw.circle(self.screen, (255, 0, 0), (p + self.SCREEN_SIZE / 2).get(), radius, 1)
+                pg.draw.circle(self.screen, (255, 0, 0), (p + self.SCREEN_SIZE / 2).get(),
+                               radius*self.light_speed, 1)
                 break
 
     def draw_debug_center(self):
