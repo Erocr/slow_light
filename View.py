@@ -1,5 +1,5 @@
 import pygame as pg
-from wave_solver import get_wave_sent_time, position
+from wave_solver import get_wave_sent_time, position, get_wave_sent_time_and_i, get_wave_sent_time_single, TrajectoryPoint
 from math_utilities import Vec2
 
 
@@ -10,7 +10,7 @@ class View:
         self.center = Vec2(0, 0)
         self.model = model
         self.time_debug_wave = -1
-        self.light_speed = 2
+        self.light_speed = 1
 
     def draw_game_object(self, gameObject):
         if gameObject.image is not None:
@@ -22,6 +22,32 @@ class View:
             p = position(gameObject.trajectory, self.model.time)
             if p is not None:
                 self.screen.blit(gameObject.debug_image, (p - self.center - gameObject.size / 2 + self.SCREEN_SIZE / 2).get())
+
+    def draw_debug_points(self, gameObject):
+        size = gameObject.size
+        trajectory = gameObject.trajectory
+        x1 = -size / 2
+        x2 = Vec2(size.x, -size.y) / 2
+        x3 = Vec2(-size.x, size.y) / 2
+        x4 = size / 2
+        #  p1 ------- p2
+        #  |  center  |
+        #  p3 ------- p4
+        time_and_i = get_wave_sent_time_and_i(trajectory, self.center, self.model.time, light_speed=self.light_speed)
+        if time_and_i is None:
+            return
+        t, i = time_and_i
+        t1 = trajectory[i-1]
+        t2 = trajectory[i]
+        v = (t2.pos - t1.pos) / (t2.time - t1.time)
+        p = []
+        for x in (x1, x2, x3, x4):
+            traj = TrajectoryPoint(t2.pos + x, t2.time)
+            t_x = get_wave_sent_time_single(traj, v, self.center, self.model.time, light_speed=self.light_speed)
+            p.append(t2.pos + x + v * (t_x - t2.time))
+
+        for point in p:
+            pg.draw.circle(self.screen, (255, 0, 0), (point - self.center + self.SCREEN_SIZE/2).get(), 3)
 
     def draw_debug_wave(self, gameObject, t=0):
         traj = gameObject.trajectory
@@ -47,6 +73,7 @@ class View:
         self.screen.fill((0, 0, 0))
         for gameObject in self.model.gameObjects:
             self.draw_game_object(gameObject)
+        self.draw_debug_points(self.model.gameObjects[1])
         if self.model.inputHandler.holding(pg.K_SPACE):
             self.time_debug_wave = self.model.time
         if self.time_debug_wave >= 0:

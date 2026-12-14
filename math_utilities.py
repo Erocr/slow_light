@@ -33,6 +33,9 @@ class Vec2:
     def get(self) -> tuple[float, float]:
         return self.x, self.y
 
+    def __abs__(self):
+        return norm(self)
+
 
 def scalar(v1: Vec2, v2: Vec2):
     return v1.x * v2.x + v1.y * v2.y
@@ -69,6 +72,17 @@ def solve_square_equation(a, b, c) -> tuple[int, int] | None:
     frac = 0.5 / a
     sqrt_discr = sqrt(discr)
     return (- b - sqrt_discr) * frac, (- b + sqrt_discr) * frac
+
+
+def gradient_descent(initial_guess, derivative, step=0.0001, max_iterations=100, threshold=0.01):
+    """ This function uses gradient descent to minimize the given function """
+    x = initial_guess
+    for i in range(max_iterations):
+        d = derivative(x)
+        if abs(d) <= threshold:
+            break
+        x -= d * step
+    return x
 
 
 if __name__ == "__main__":
