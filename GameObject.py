@@ -49,10 +49,12 @@ class MovingObject(GameObject):
         self.dt = final_pos.time - init_pos.time
         self.v = final_pos.pos - init_pos.pos
         self.size = Vec2(30, 30)
-        self.image = pg.Surface(self.size.get())
-        self.image.fill((255, 255, 255))
-        self.debug_image = pg.Surface(self.size.get())
-        self.debug_image.fill((255, 0, 255))
+        # self.image = pg.Surface(self.size.get()).convert_alpha()
+        # self.image.fill((255, 255, 255, 255))
+        self.image = pg.image.load("assets/test.png").convert_alpha()
+        # self.debug_image = pg.Surface(self.size.get())
+        # self.debug_image.fill((255, 0, 255))
+        self.debug_image = pg.image.load("assets/debug_test.png").convert_alpha()
 
     def update(self, inputHandler):
         super().update(inputHandler)
